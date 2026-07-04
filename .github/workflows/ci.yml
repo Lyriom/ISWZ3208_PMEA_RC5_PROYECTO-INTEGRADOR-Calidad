@@ -1,0 +1,37 @@
+name: CI - Calidad de Software
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-quality:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Compilar, ejecutar pruebas y validar calidad
+        run: mvn -B clean verify
+
+      - name: Publicar reportes de calidad
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reportes-calidad
+          path: |
+            target/site/jacoco/
+            target/checkstyle-result.xml
+            target/pmd.xml
+            target/cpd.xml
+            target/surefire-reports/
